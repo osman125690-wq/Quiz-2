@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bokhary Guide: Chemical Quiz - Oss_l</title>
+    <style>
+        :root {
+            --bg: #0b1622; --card: #1b2735; --accent: #3498db;
+            --text: #e1e8ed; --success: #2ecc71; --danger: #e74c3c; --gold: #f1c40f;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif; background-color: var(--bg); color: var(--text);
+            margin: 0; padding: 10px; display: flex; justify-content: center; min-height: 100vh; position: relative;
+        }
+        body::before {
+            content: "Oss_l"; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 15vw; color: rgba(255, 255, 255, 0.02); z-index: -1; pointer-events: none;
+        }
+        .container { width: 100%; max-width: 600px; z-index: 1; }
+        .header { text-align: center; padding: 20px; background: var(--card); border-radius: 15px; margin-bottom: 20px; border: 1px solid #2c3e50; }
+        .header h1 { margin: 0; font-size: 1.4rem; color: var(--accent); }
+        .chapter-item { background: var(--card); padding: 15px; border-radius: 10px; text-align: right; cursor: pointer; border: 1px solid #3e5871; margin-bottom: 10px; transition: 0.3s; font-weight: bold; }
+        .chapter-item:hover { border-color: var(--accent); transform: scale(1.02); }
+        .quiz-box, .result-box { display: none; background: var(--card); padding: 25px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .q-text { font-size: 1.15rem; line-height: 1.6; margin-bottom: 20px; text-align: left; direction: ltr; color: #fff; border-left: 3px solid var(--accent); padding-left: 10px; }
+        .opt-btn { width: 100%; padding: 14px; border: 1px solid #3e5871; border-radius: 8px; background: #2c3e50; color: var(--text); cursor: pointer; text-align: left; margin-bottom: 10px; font-size: 1rem; }
+        .correct { background: var(--success) !important; color: white; border-color: #27ae60 !important; }
+        .wrong { background: var(--danger) !important; color: white; border-color: #c0392b !important; }
+        .quote { margin-top: 20px; padding: 15px; border-right: 4px solid var(--accent); background: rgba(255,255,255,0.05); font-style: italic; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header"><h1>Bokhary Guide: Surg-Med (Oss_l)</h1></div>
+
+    <div id="menu">
+        <div class="chapter-item" onclick="initQuiz(1)">1. Respiratory System</div>
+        <div class="chapter-item" onclick="initQuiz(2)">2. Digestive System</div>
+        <div class="chapter-item" onclick="initQuiz(3)">3. Cardiovascular System</div>
+        <div class="chapter-item" onclick="initQuiz(4)">4. Urinary System</div>
+        <div class="chapter-item" onclick="initQuiz(5)">5. Central Nervous System</div>
+        <div class="chapter-item" onclick="initQuiz(6)">6. Hematology</div>
+        <div class="chapter-item" onclick="initQuiz(7)">7. Endocrine System</div>
+        <div class="chapter-item" onclick="initQuiz(8)">8. Locomotor System</div>
+        <div class="chapter-item" onclick="initQuiz(9)">9. General Surgery</div>
+    </div>
+
+    <div id="quiz" class="quiz-box">
+        <div id="q-txt" class="q-text"></div>
+        <div id="opts"></div>
+        <button id="nxt" style="display:none; width:100%; padding:12px; background:var(--accent); color:white; border:none; border-radius:8px; cursor:pointer; margin-top:15px; font-weight:bold;" onclick="goNext()">السؤال التالي ←</button>
+    </div>
+
+    <div id="res" class="result-box" style="text-align: center;">
+        <h2 id="rank">النتيجة النهائية</h2>
+        <div id="score" style="font-size: 3rem; color: var(--gold); font-weight: bold; margin: 15px 0;"></div>
+        <div id="perc" style="font-size: 1.4rem; color: var(--accent); margin-bottom: 15px;"></div>
+        <div id="quote" class="quote"></div>
+        <button style="margin-top:25px; padding:12px 30px; background:var(--accent); color:white; border:none; border-radius:5px; cursor:pointer;" onclick="location.reload()">العودة للرئيسية</button>
+    </div>
+</div>
+
+<script>
+    [cite_start]// قاعدة بيانات الأسئلة من ملف الـ PDF [cite: 43-97]
+    const questions = [
+        {ch:1, q:"Life-threatening emergency requiring immediate therapy?", options:["Bronchitis","Tracheal obstruction","Bronchial Asthma","COPD"], a:"Tracheal obstruction"},
+        {ch:1, q:"Hemoptysis (coughing up blood) is a sign of:", options:["Tracheal obstruction","Dehydration","Gastroenteritis","Osteoporosis"], a:"Tracheal obstruction"},
+        {ch:1, q:"Pneumonia primarily affects small air sacs known as:", options:["Bronchi","Trachea","Alveoli","Pleura"], a:"Alveoli"},
+        {ch:2, q:"Most common cause of Gastritis and Peptic Ulcers?", options:["E. coli","Streptococcus","H. pylori","Viral infection"], a:"H. pylori"},
+        {ch:2, q:"Hepatitis means inflammation of the:", options:["Stomach","Gallbladder","Liver","Intestines"], a:"Liver"},
+        {ch:2, q:"Severe pain in the upper right abdomen spreading to the right shoulder?", options:["Appendicitis","Renal stones","Cholecystitis","Intestinal obstruction"], a:"Cholecystitis"},
+        {ch:3, q:"According to AHA 2017, BP 135/85 mmHg is:", options:["Normal","Elevated","Stage 1 hypertension","Stage 2 hypertension"], a:"Stage 1 hypertension"},
+        {ch:3, q:"Chest pain caused by reduced blood flow to the heart?", options:["Angina Pectoris","Myocardial Infarction","Heart Failure","Rheumatic Fever"], a:"Angina Pectoris"},
+        {ch:4, q:"Urge to urinate with burning sensation is a symptom of:", options:["Renal failure","UTI","Renal stones","Appendicitis"], a:"UTI"},
+        {ch:4, q:"Diagnostic test using X-ray to detect renal stones?", options:["Cystoscopy","KUB","Liver Biopsy","Endoscopy"], a:"KUB"},
+        {ch:5, q:"Sudden rush of electrical activity in the brain?", options:["Meningitis","Stroke","Epilepsy","Neuropathy"], a:"Epilepsy"},
+        {ch:6, q:"Condition without enough healthy red blood cells?", options:["Leukemia","Hemophilia","Anemia","Thrombosis"], a:"Anemia"},
+        {ch:7, q:"Polyuria, Polydipsia, and Polyphagia are signs of:", options:["Renal Failure","Diabetes Mellitus","UTI","Hepatitis"], a:"Diabetes Mellitus"},
+        {ch:8, q:"Disease causing bones to become weak and brittle?", options:["Osteoarthritis","Osteoporosis","Rheumatoid Arthritis","Leukemia"], a:"Osteoporosis"},
+        {ch:9, q:"Cool, clammy skin and rapid pulse after trauma indicate:", options:["Shock","Hypertension","Asthma","Epilepsy"], a:"Shock"},
+        {ch:9, q:"Action to take if blood transfusion reaction occurs?", options:["Give antibiotics","STOP THE BLOOD","Increase rate","Call family"], a:"STOP THE BLOOD"}
+    ];
+
+    const quotes = [
+        "النجاح ليس نهائياً، والفشل ليس قاتلاً؛ إنما الشجاعة للاستمرار هي التي تهم.",
+        "دراستك اليوم هي حياة شخص ما غداً.. فكن بطلاً من الآن.",
+        "لا يهم كم أنت بطيء في تقدمك، المهم هو ألا تتوقف أبداً.",
+        "أنت أقوى مما تعتقد، وقادر على أكثر مما تتخيل.",
+        "النجاح يحتاج صبراً ومحاولة مستمرة، لا تستسلم أبداً."
+    ];
+
+    let currentQuestions = []; let curIdx = 0; let curScore = 0;
+
+    function initQuiz(ch) {
+        document.getElementById('menu').style.display = 'none';
+        document.getElementById('quiz').style.display = 'block';
+        currentQuestions = questions.filter(q => q.ch === ch).sort(() => Math.random() - 0.5);
+        curIdx = 0; curScore = 0;
+        renderQ();
+    }
+
+    function renderQ() {
+        const q = currentQuestions[curIdx];
+        document.getElementById('q-txt').innerText = (curIdx + 1) + ". " + q.q;
+        const optBox = document.getElementById('opts'); optBox.innerHTML = '';
+        document.getElementById('nxt').style.display = 'none';
+
+        q.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.innerText = opt; btn.className = 'opt-btn';
+            btn.onclick = () => {
+                const btns = document.querySelectorAll('.opt-btn');
+                btns.forEach(b => b.disabled = true);
+                if(btn.innerText === q.a) { btn.classList.add('correct'); curScore++; }
+                else { btn.classList.add('wrong'); btns.forEach(b => { if(b.innerText === q.a) b.classList.add('correct'); }); }
+                document.getElementById('nxt').style.display = 'block';
+            };
+            optBox.appendChild(btn);
+        });
+    }
+
+    function goNext() {
+        curIdx++;
+        if(curIdx < currentQuestions.length) renderQ();
+        else showFinal();
+    }
+
+    function showFinal() {
+        document.getElementById('quiz').style.display = 'none';
+        document.getElementById('res').style.display = 'block';
+        const p = Math.round((curScore / currentQuestions.length) * 100);
+        document.getElementById('score').innerText = curScore + " / " + currentQuestions.length;
+        document.getElementById('perc').innerText = "نسبة النجاح: " + p + "%";
+        
+        let msg = "";
+        if(p >= 80) msg = "ممتاز - عاش عليك يا بطل! 🏆";
+        else if(p >= 60) msg = "جيد جداً - استمر في التقدم!";
+        else if(p >= 30) msg = "جيد - حاول مرة أخرى للتحسن.";
+        else msg = "ضعيف - لا تحزن، البدايات صعبة دائماً.";
+        
+        document.getElementById('rank').innerText = msg;
+        document.getElementById('quote').innerText = quotes[Math.floor(Math.random() * quotes.length)];
+    }
+</script>
+</body>
+</html>
